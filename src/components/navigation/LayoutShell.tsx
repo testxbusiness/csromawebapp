@@ -18,7 +18,7 @@ import { stopAthleteAnalytics } from '@/lib/analytics/athlete-analytics'
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || ''
-  const showAuthenticatedLayout = /^\/(admin|coach|athlete|dashboard)(\/|$)/.test(pathname)
+  const showAuthenticatedLayout = /^\/(admin|coach|athlete|dashboard|avvento)(\/|$)/.test(pathname)
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [headerContextMounted, setHeaderContextMounted] = useState(false)

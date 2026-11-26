@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Banknote, CalendarDays, ClipboardCheck, Home, MessageSquare, MoreHorizontal, Trophy, UserRound } from 'lucide-react'
+import { Banknote, CalendarDays, ClipboardCheck, Home, MessageSquare, MoreHorizontal, Sparkles, Trophy, UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/useAuth'
 import { useAccessibleProfiles } from '@/context/AccessibleProfileContext'
@@ -25,7 +25,7 @@ const coachItems = [
   { href: '/coach/profile', label: 'Altro', icon: MoreHorizontal },
 ] as const
 
-const familyIcons = { dashboard: Home, calendar: CalendarDays, championship: Trophy, messages: MessageSquare, fees: Banknote, profile: UserRound } as const
+const familyIcons = { dashboard: Home, calendar: CalendarDays, championship: Trophy, messages: MessageSquare, fees: Banknote, profile: UserRound, advent: Sparkles } as const
 
 export function BottomNavigation({ unreadCount = 0 }: { unreadCount?: number }) {
   const pathname = usePathname() ?? ''

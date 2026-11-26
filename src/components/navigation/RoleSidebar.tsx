@@ -21,6 +21,7 @@ import {
   LineChart,
   Mail,
   MessageSquare,
+  Sparkles,
   Trophy,
   User,
   UserCog,
@@ -74,6 +75,7 @@ const adminGroups: NavGroup[] = [
     items: [
       { href: '/admin/messages', label: 'Messaggi', icon: MessageSquare },
       { href: '/admin/documents', label: 'Documenti', icon: FileText },
+      { href: '/admin/advent-calendar', label: 'Calendario Avvento', icon: Sparkles },
     ],
   },
   {
@@ -107,6 +109,7 @@ const athleteItems: NavItem[] = [
   { href: '/dashboard', label: 'Oggi', icon: LineChart },
   { href: '/athlete/campionati', label: 'Campionati', icon: Trophy },
   { href: '/athlete/calendar', label: 'Calendario', icon: CalendarClock },
+  { href: '/avvento', label: 'Calendario Avvento', icon: Sparkles },
   { href: '/athlete/messages', label: 'Messaggi', icon: Mail },
   { href: '/athlete/fees', label: 'Amministrazione', icon: Wallet2 },
   { href: '/athlete/profile', label: 'Profilo', icon: UserCog },
@@ -120,7 +123,7 @@ const getItemsForRole = (role: Role | undefined, selectedProfile: ReturnType<typ
     return navigation.items.map((item) => ({
       href: item.href,
       label: item.key === 'dashboard' ? 'Oggi' : item.label,
-      icon: item.key === 'dashboard' ? LineChart : item.key === 'calendar' ? CalendarClock : item.key === 'championship' ? Trophy : item.key === 'messages' ? Mail : item.key === 'fees' ? Wallet2 : UserCog,
+      icon: item.key === 'dashboard' ? LineChart : item.key === 'calendar' ? CalendarClock : item.key === 'championship' ? Trophy : item.key === 'messages' ? Mail : item.key === 'fees' ? Wallet2 : item.key === 'advent' ? Sparkles : UserCog,
     }))
   }
   return []
@@ -249,7 +252,7 @@ const RoleSidebar = memo(({ variant = 'desktop', onNavigate }: RoleSidebarProps)
     return resolveFamilyNavigation(selectedProfile).moreItems.map((item) => ({
       href: item.href,
       label: item.label,
-      icon: item.key === 'profile' ? UserCog : item.key === 'fees' ? Wallet2 : LineChart,
+      icon: item.key === 'profile' ? UserCog : item.key === 'fees' ? Wallet2 : item.key === 'advent' ? Sparkles : LineChart,
     }))
   }, [effectiveRole, selectedProfile])
 

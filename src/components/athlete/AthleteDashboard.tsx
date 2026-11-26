@@ -25,6 +25,10 @@ import { athleteKeys } from '@/lib/query-keys'
 import { syncAthleteAttendanceCaches, syncAthleteMessageReadCaches } from '@/lib/athlete/cache-synchronization'
 import { useAthleteFirstLoadDiagnostics } from '@/lib/performance/athlete-first-load'
 import { trackAthleteEvent } from '@/lib/analytics/athlete-analytics'
+import AdventTodayBanner from './AdventTodayBanner'
+import { useAthleteAdventCalendarQuery } from '@/lib/athlete/advent-calendar'
+import { getAdventDateSimulation, getMillisecondsUntilNextRomeMidnight, getRomeDateParts, isAdventDateSimulationEnabled } from '@/server/advent-calendar/date'
+import { isAdventTeamCode } from '@/lib/advent-calendar/teams'
 
 interface User {
   id: string
@@ -219,6 +223,7 @@ export default function AthleteDashboard({ user, profile, delegatedView = false 
   const queryClient = useQueryClient()
   const dashboardQuery = useAthleteDashboardQuery()
   const alertsQuery = useAthleteDashboardAlertsQuery()
+  const [adventSeason, setAdventSeason] = useState(false)
   const dashboard = dashboardQuery.data
   const teamMemberships = (dashboard?.teamMemberships ?? []) as TeamMember[]
   const upcomingEvents = (dashboard?.upcomingEvents ?? EMPTY_DASHBOARD_ITEMS) as Event[]
@@ -366,6 +371,37 @@ export default function AthleteDashboard({ user, profile, delegatedView = false 
   const canViewSchedule = !isDelegatedProfile || permissions?.view_schedule === true
   const canReceiveMessages = !isDelegatedProfile || permissions?.receive_messages === true
   const subjectContextIsCurrent = subjectContextKey === subjectKey
+  const adventTeamId = teamMemberships.find((membership) => membership.team.id === activeTeamId && isAdventTeamCode(membership.team.code))?.team.id ?? null
+  const adventQuery = useAthleteAdventCalendarQuery({
+    accountId: dashboardQuery.accountId,
+    subjectProfileId: dashboardQuery.subjectProfileId,
+    requestedProfileId: selectedProfileId,
+    teamId: adventTeamId,
+    enabled: adventSeason && canViewSchedule && subjectContextIsCurrent && dashboardQuery.enabled,
+  })
+  const refetchAdventCalendar = adventQuery.refetch
+
+  useEffect(() => {
+    let timer: number | undefined
+    const simulationDate = getAdventDateSimulation()
+    const updateAtRomeMidnight = () => {
+      const today = getRomeDateParts()
+      const inAdventSeason = today.year === 2026 && today.month === 12 && today.day >= 1 && today.day <= 24
+      setAdventSeason(inAdventSeason)
+      if (simulationDate) return
+      const waitingForSeason = today.year === 2026 && today.month === 11
+      if (!inAdventSeason && !waitingForSeason) return
+      timer = window.setTimeout(() => {
+        const nextDay = getRomeDateParts()
+        const seasonContinues = nextDay.year === 2026 && nextDay.month === 12 && nextDay.day <= 24
+        setAdventSeason(seasonContinues)
+        if (seasonContinues) void refetchAdventCalendar()
+        updateAtRomeMidnight()
+      }, getMillisecondsUntilNextRomeMidnight() + 250)
+    }
+    updateAtRomeMidnight()
+    return () => { if (timer !== undefined) window.clearTimeout(timer) }
+  }, [refetchAdventCalendar])
 
   useEffect(() => {
     if (!dashboard?.teams) return
@@ -464,6 +500,16 @@ export default function AthleteDashboard({ user, profile, delegatedView = false 
         {isFamilyDashboard ? <p className="text-sm text-secondary">Stai visualizzando {profile.first_name} {profile.last_name}</p> : null}
         {activeSeason?.name && <p className="text-sm text-secondary">{activeSeason.name}</p>}
       </header>
+
+      {isAdventDateSimulationEnabled() ? (
+        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-950">
+          Simulazione locale calendario Avvento: {getAdventDateSimulation()}.
+        </p>
+      ) : null}
+
+      {canViewSchedule && subjectContextIsCurrent ? (
+        <AdventTodayBanner calendar={adventQuery.data} subjectProfileId={selectedProfileId} />
+      ) : null}
 
       <div className="cs-athlete-dashboard__administrative-alerts">
         <AdministrativeAlerts alerts={administrativeAlerts} subjectProfileId={selectedProfileId} />

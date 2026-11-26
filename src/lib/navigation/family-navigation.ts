@@ -1,6 +1,6 @@
 import type { AccessibleProfile } from '@/context/AccessibleProfileContext'
 
-export type FamilyNavigationKey = 'dashboard' | 'calendar' | 'championship' | 'messages' | 'fees' | 'profile'
+export type FamilyNavigationKey = 'dashboard' | 'calendar' | 'championship' | 'messages' | 'fees' | 'profile' | 'advent'
 
 export type FamilyNavigationItem = {
   key: FamilyNavigationKey
@@ -29,6 +29,7 @@ const navigationItems: FamilyNavigationItem[] = [
   { key: 'messages', href: '/athlete/messages', label: 'Messaggi', permission: 'receive_messages' },
   { key: 'fees', href: '/athlete/fees', label: 'Amministrazione' },
   { key: 'profile', href: '/athlete/profile', label: 'Profilo' },
+  { key: 'advent', href: '/avvento', label: 'Calendario Avvento', permission: 'view_schedule' },
 ]
 
 export function resolveFamilyNavigation(
