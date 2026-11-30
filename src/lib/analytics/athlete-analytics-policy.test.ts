@@ -33,11 +33,27 @@ describe('athlete analytics policy', () => {
 
   it('maps athlete routes to a small, non-identifying section set', () => {
     expect(athleteAnalyticsSection('/dashboard')).toBe('dashboard')
+    expect(athleteAnalyticsSection('/avvento')).toBe('advent')
     expect(athleteAnalyticsSection('/athlete/fees')).toBe('fees')
     expect(athleteAnalyticsSection('/athlete/profile/account')).toBe('profile')
     expect(athleteAnalyticsSection('/athlete/messages')).toBe('messages')
     expect(athleteAnalyticsSection('/athlete/calendar')).toBe('calendar')
     expect(athleteAnalyticsSection('/admin/atleti/uuid')).toBeNull()
+  })
+
+  it('allows a verified personal athlete on the Advent calendar route', () => {
+    expect(isEligibleAthleteExperience({ ...eligible, pathname: '/avvento' })).toBe(true)
+    expect(athleteAnalyticsSection('/avvento')).toBe('advent')
+    expect(sanitizeAthleteAnalyticsProperties('$pageview', {
+      page: 'advent',
+      '$current_url': 'https://example.test/avvento?teamId=private-id',
+      environment: 'preview',
+    })).toEqual({
+      page: 'advent',
+      '$current_url': 'https://example.test/analytics/advent',
+      '$pathname': '/analytics/advent',
+      environment: 'preview',
+    })
   })
 
   it('allows analytics in production when the feature flag is enabled', () => {
