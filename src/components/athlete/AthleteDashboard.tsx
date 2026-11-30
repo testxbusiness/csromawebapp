@@ -385,13 +385,13 @@ export default function AthleteDashboard({ user, profile, delegatedView = false 
     let timer: number | undefined
     const updateAtRomeMidnight = () => {
       const today = getRomeDateParts()
-      const inAdventSeason = today.year === 2026 && today.month === 12 && today.day >= 1 && today.day <= 24
+      const inAdventSeason = today.year === 2026 && today.month === 12 && today.day >= 1 && today.day <= 31
       setAdventSeason(inAdventSeason)
       const waitingForSeason = today.year === 2026 && today.month === 11
       if (!inAdventSeason && !waitingForSeason) return
       timer = window.setTimeout(() => {
         const nextDay = getRomeDateParts()
-        const seasonContinues = nextDay.year === 2026 && nextDay.month === 12 && nextDay.day <= 24
+        const seasonContinues = nextDay.year === 2026 && nextDay.month === 12 && nextDay.day <= 31
         setAdventSeason(seasonContinues)
         if (seasonContinues) void refetchAdventCalendar()
         updateAtRomeMidnight()
@@ -499,7 +499,7 @@ export default function AthleteDashboard({ user, profile, delegatedView = false 
         {activeSeason?.name && <p className="text-sm text-secondary">{activeSeason.name}</p>}
       </header>
 
-      {canViewSchedule && subjectContextIsCurrent ? (
+      {adventSeason && canViewSchedule && subjectContextIsCurrent ? (
         <AdventTodayBanner calendar={adventQuery.data} subjectProfileId={selectedProfileId} />
       ) : null}
 
