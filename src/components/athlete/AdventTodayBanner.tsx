@@ -27,7 +27,7 @@ export default function AdventTodayBanner({
         <div>
           <h3 className="text-base font-semibold leading-snug sm:text-lg">Il Natale si gioca insieme</h3>
           <p className="mt-1 text-sm leading-5 text-blue-100">
-            24 giorni, 24 storie, 1 squadra: scopri le sorprese del {calendar.calendar.team.name}.
+            24 giorni, 24 storie, 1 squadra: scopri le sorprese del C.S. Roma
           </p>
         </div>
       </div>
