@@ -89,6 +89,14 @@ describe('athlete analytics client', () => {
     })
     expect(config.before_send({ event: '$autocapture', properties: { text: 'private' } })).toBeNull()
 
+    trackAthletePageView('advent')
+    expect(mockPosthog.capture).toHaveBeenCalledWith('$pageview', {
+      page: 'advent',
+      '$current_url': `${window.location.origin}/analytics/advent`,
+      '$pathname': '/analytics/advent',
+      environment: 'preview',
+    }, { send_instantly: true })
+
     trackAthletePageView('fees')
     expect(mockPosthog.capture).toHaveBeenCalledWith('$pageview', {
       page: 'fees',

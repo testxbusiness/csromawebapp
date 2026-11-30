@@ -1,5 +1,6 @@
 export type AthleteAnalyticsSection =
   | 'dashboard'
+  | 'advent'
   | 'championships'
   | 'calendar'
   | 'messages'
@@ -34,7 +35,7 @@ export function sanitizeAthleteAnalyticsProperties(eventName: string, properties
     if (key in values) sanitized[key] = values[key]
   }
   if (eventName === '$pageview') {
-    const sections = ['dashboard', 'championships', 'calendar', 'messages', 'fees', 'profile']
+    const sections = ['dashboard', 'advent', 'championships', 'calendar', 'messages', 'fees', 'profile']
     if (!sections.includes(String(sanitized.page))) {
       delete sanitized.page
       delete sanitized.$pathname
@@ -77,11 +78,15 @@ export function isEligibleAthleteExperience(input: {
   // The selected family profile can remain cached while the user is back in
   // their personal area. The active area is the source of truth for this gate.
   if (input.activeArea !== 'personal') return false
-  return input.pathname === '/dashboard' || input.pathname === '/athlete' || input.pathname.startsWith('/athlete/')
+  return input.pathname === '/dashboard'
+    || input.pathname === '/avvento'
+    || input.pathname === '/athlete'
+    || input.pathname.startsWith('/athlete/')
 }
 
 export function athleteAnalyticsSection(pathname: string): AthleteAnalyticsSection | null {
   if (pathname === '/dashboard') return 'dashboard'
+  if (pathname === '/avvento') return 'advent'
   if (pathname.startsWith('/athlete/calendar')) return 'calendar'
   if (pathname.startsWith('/athlete/campionati')) return 'championships'
   if (pathname.startsWith('/athlete/messages')) return 'messages'

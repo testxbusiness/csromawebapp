@@ -125,7 +125,7 @@ export default function AthleteAnalyticsController() {
     ['Ruolo account atleta', role === 'athlete'],
     ['Account senza ruoli privilegiati', Boolean(account && !account.roles.some((item) => ['admin', 'coach', 'staff'].includes(item)))],
     ['Area personale', activeArea === 'personal'],
-    ['Percorso atleta supportato', pathname === '/dashboard' || pathname === '/athlete' || pathname.startsWith('/athlete/')],
+    ['Percorso atleta supportato', pathname === '/dashboard' || pathname === '/avvento' || pathname === '/athlete' || pathname.startsWith('/athlete/')],
     ['Consenso caricato per account', Boolean(authUserId && consentLoadedFor === authUserId)],
   ] as const
 
