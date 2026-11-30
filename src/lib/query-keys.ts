@@ -6,6 +6,8 @@ export const athleteKeys = {
     [...athleteKeys.all, accountId, subjectProfileId, 'administration'] as const,
   calendar: (accountId: string, subjectProfileId: string) =>
     [...athleteKeys.all, accountId, subjectProfileId, 'calendar'] as const,
+  adventCalendar: (accountId: string, subjectProfileId: string, teamId: string) =>
+    [...athleteKeys.all, accountId, subjectProfileId, 'advent-calendar', teamId] as const,
   dashboard: (accountId: string, subjectProfileId: string) =>
     [...athleteKeys.all, accountId, subjectProfileId, 'dashboard'] as const,
   dashboardAlerts: (accountId: string, subjectProfileId: string) =>

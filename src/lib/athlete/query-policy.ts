@@ -41,6 +41,13 @@ export const athleteQueryPolicy = {
     refetchOnReconnect: true,
     refetchOnMount: true,
   },
+  adventCalendar: {
+    staleTime: 0,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchOnMount: true,
+  },
   eventDetail: {
     staleTime: 2 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
