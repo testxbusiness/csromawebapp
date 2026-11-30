@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { AccountContextError } from '@/server/auth/require-account-context'
 import { requireSubjectAthleteContext } from '@/server/auth/require-subject-profile'
-import { getAdventDateSimulation, isAdventDayUnlocked } from '@/server/advent-calendar/date'
+import { isAdventDayUnlocked } from '@/server/advent-calendar/date'
 import { noStoreJson } from '@/server/http/no-store'
 
 type OpeningBody = { teamId?: unknown; day?: unknown; subjectProfileId?: unknown }
@@ -54,12 +54,7 @@ export async function POST(request: NextRequest) {
       return noStoreJson({ error: 'Questa casella non è ancora disponibile.' }, 409)
     }
 
-    const simulationDate = getAdventDateSimulation()
-    // The simulation uses the service client only after account, subject,
-    // membership, published campaign and server date have all been verified.
-    const adminClient = simulationDate ? createAdminClient() : null
-    const cardClient = adminClient ?? subject.dataClient
-    const { data: card, error: cardError } = await cardClient
+    const { data: card, error: cardError } = await subject.dataClient
       .from('advent_cards')
       .select('storage_path, alt_text')
       .eq('campaign_id', campaign.id)
@@ -68,66 +63,27 @@ export async function POST(request: NextRequest) {
     if (cardError) throw cardError
     if (!card) return noStoreJson({ error: 'Questa card non è disponibile.' }, 404)
 
-    // Production keeps the DB RPC's independent date and idempotency guards.
-    // In local simulation the server date guard above is authoritative, while
-    // an idempotent service upsert avoids changing local Postgres policies.
-    const privilegedClient = adminClient ?? createAdminClient()
+    const privilegedClient = createAdminClient()
     let opening: { opening_id: string; opened_at: string; inserted: boolean } | undefined
-    if (simulationDate) {
-      const { data: insertedOpening, error: insertError } = await privilegedClient
-        .from('advent_openings')
-        .upsert({
-          campaign_id: campaign.id,
-          day_number: day,
-          subject_profile_id: subject.profileId,
-          opened_by_auth_user_id: subject.account.authUserId,
-        }, { onConflict: 'campaign_id,day_number,subject_profile_id', ignoreDuplicates: true })
-        .select('id, opened_at')
-        .maybeSingle()
-      if (insertError) {
-        console.error('Unable to record simulated Advent opening:', insertError)
-        return noStoreJson({ error: 'Impossibile registrare l’apertura della card.' }, 500)
+    const { data: openingRows, error: openingError } = await privilegedClient.rpc('record_advent_opening', {
+      p_campaign_id: campaign.id,
+      p_day_number: day,
+      p_subject_profile_id: subject.profileId,
+      p_opened_by_auth_user_id: subject.account.authUserId,
+    })
+    if (openingError) {
+      if (openingError.code === '42501' || openingError.code === 'P0001' || openingError.code === '23514') {
+        return noStoreJson({ error: 'Questa casella non è più disponibile. Aggiorna il calendario.' }, 409)
       }
-
-      if (insertedOpening) {
-        opening = { opening_id: insertedOpening.id, opened_at: insertedOpening.opened_at, inserted: true }
-      } else {
-        const { data: existingOpening, error: readError } = await privilegedClient
-          .from('advent_openings')
-          .select('id, opened_at')
-          .eq('campaign_id', campaign.id)
-          .eq('day_number', day)
-          .eq('subject_profile_id', subject.profileId)
-          .maybeSingle()
-        if (readError) {
-          console.error('Unable to load simulated Advent opening:', readError)
-          return noStoreJson({ error: 'Impossibile confermare l’apertura della card.' }, 500)
-        }
-        if (existingOpening) {
-          opening = { opening_id: existingOpening.id, opened_at: existingOpening.opened_at, inserted: false }
-        }
-      }
-    } else {
-      const { data: openingRows, error: openingError } = await privilegedClient.rpc('record_advent_opening', {
-        p_campaign_id: campaign.id,
-        p_day_number: day,
-        p_subject_profile_id: subject.profileId,
-        p_opened_by_auth_user_id: subject.account.authUserId,
-      })
-      if (openingError) {
-        if (openingError.code === '42501' || openingError.code === 'P0001' || openingError.code === '23514') {
-          return noStoreJson({ error: 'Questa casella non è più disponibile. Aggiorna il calendario.' }, 409)
-        }
-        console.error('Unable to record Advent opening:', openingError)
-        return noStoreJson({ error: 'Impossibile registrare l’apertura della card.' }, 500)
-      }
-      const recordedOpening = openingRows?.[0]
-      if (recordedOpening?.opening_id && recordedOpening.opened_at) {
-        opening = {
-          opening_id: recordedOpening.opening_id,
-          opened_at: recordedOpening.opened_at,
-          inserted: recordedOpening.inserted,
-        }
+      console.error('Unable to record Advent opening:', openingError)
+      return noStoreJson({ error: 'Impossibile registrare l’apertura della card.' }, 500)
+    }
+    const recordedOpening = openingRows?.[0]
+    if (recordedOpening?.opening_id && recordedOpening.opened_at) {
+      opening = {
+        opening_id: recordedOpening.opening_id,
+        opened_at: recordedOpening.opened_at,
+        inserted: recordedOpening.inserted,
       }
     }
 

@@ -15,7 +15,6 @@ export type AthleteAdventCalendarResponse = {
   }
   today: { year: number; month: number; day: number }
   adventWindow: boolean
-  simulationDate: string | null
   error?: string
 }
 

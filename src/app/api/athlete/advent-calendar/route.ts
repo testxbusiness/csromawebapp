@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server'
-import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 import { AccountContextError } from '@/server/auth/require-account-context'
 import { requireSubjectAthleteContext } from '@/server/auth/require-subject-profile'
-import { getAdventDateSimulation, getRomeDateParts } from '@/server/advent-calendar/date'
+import { getRomeDateParts } from '@/server/advent-calendar/date'
 import { noStoreJson } from '@/server/http/no-store'
 import type { AdventTeamCode } from '@/lib/advent-calendar/teams'
 
@@ -20,9 +20,7 @@ export async function GET(request: NextRequest) {
     const { dataClient, profileId, activeTeamIds = [] } = subject
     const today = getRomeDateParts()
     const adventWindow = today.year === 2026 && today.month === 12 && today.day >= 1 && today.day <= 24
-    const simulationDate = getAdventDateSimulation()
-
-    if (!activeTeamIds.length) return noStoreJson({ teams: [], calendar: null, today, adventWindow, simulationDate })
+    if (!activeTeamIds.length) return noStoreJson({ teams: [], calendar: null, today, adventWindow })
 
     const { data: memberships, error: membershipError } = await dataClient
       .from('team_members')
@@ -31,7 +29,7 @@ export async function GET(request: NextRequest) {
       .in('team_id', activeTeamIds)
     if (membershipError) throw membershipError
     const memberTeamIds = [...new Set((memberships ?? []).map((row) => row.team_id))]
-    if (!memberTeamIds.length) return noStoreJson({ teams: [], calendar: null, today, adventWindow, simulationDate })
+    if (!memberTeamIds.length) return noStoreJson({ teams: [], calendar: null, today, adventWindow })
 
     const [{ data: teams, error: teamsError }, { data: campaigns, error: campaignsError }] = await Promise.all([
       dataClient.from('advent_eligible_teams').select('team_id, team_code, teams(name)').in('team_id', memberTeamIds),
@@ -49,14 +47,11 @@ export async function GET(request: NextRequest) {
     const campaign = (campaigns ?? []).find((row) => row.team_id === selectedTeam?.id && row.status === 'published')
 
     if (!campaign || !selectedTeam) {
-      return noStoreJson({ teams: allowedTeams, calendar: null, today, adventWindow, simulationDate })
+      return noStoreJson({ teams: allowedTeams, calendar: null, today, adventWindow })
     }
 
-    // Date simulation is development-only. Authorization and membership are
-    // already checked above; the privileged read exposes day numbers only.
-    const cardClient = simulationDate ? createAdminClient() : dataClient
     const [{ data: cards, error: cardsError }, { data: openings, error: openingsError }] = await Promise.all([
-      cardClient.from('advent_cards').select('day_number').eq('campaign_id', campaign.id),
+      dataClient.from('advent_cards').select('day_number').eq('campaign_id', campaign.id),
       dataClient.from('advent_openings').select('day_number').eq('campaign_id', campaign.id).eq('subject_profile_id', profileId),
     ])
     if (cardsError) throw cardsError
@@ -84,7 +79,6 @@ export async function GET(request: NextRequest) {
       calendar: { year: campaign.campaign_year, team: selectedTeam, days },
       today,
       adventWindow,
-      simulationDate,
     })
   } catch (error) {
     if (error instanceof AccountContextError) {

@@ -13,7 +13,6 @@ type CalendarPayload = {
   teams: AdventTeam[]
   calendar: null | { year: number; team: AdventTeam; days: { day: number; status: DayStatus }[] }
   today?: { year: number; month: number; day: number }
-  simulationDate?: string | null
   error?: string
 }
 type OpenedCardPayload = { imageUrl: string; imageAlt: string; error?: string }
@@ -231,7 +230,6 @@ export default function AdventCalendar({ initialTeamId = '' }: { initialTeamId?:
       <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-[color:var(--cs-ink)]">Dicembre 2026</h2>
-          {payload?.simulationDate ? <p role="status" className="mt-1 text-xs font-semibold text-amber-800">Simulazione locale · {payload.simulationDate}</p> : null}
           <p className="mt-1 text-sm text-[color:var(--cs-ink-muted)]" aria-live="polite">
             {loading ? 'Caricamento del calendario…' : payload?.calendar ? `${openedCount} ${openedCount === 1 ? 'sorpresa aperta' : 'sorprese aperte'}${availableCount ? ` · ${availableCount} ${availableCount === 1 ? 'disponibile' : 'disponibili'}` : ''}` : 'Il calendario della tua squadra non è ancora stato pubblicato.'}
           </p>

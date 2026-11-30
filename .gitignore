@@ -45,11 +45,11 @@ next-env.d.ts
 /supabase/*
 !/supabase/migrations/
 /supabase/migrations/*
-!/supabase/migrations/20261116120417_advent_calendar_2026_schema_storage.sql
-!/supabase/migrations/20261116121420_advent_card_team_path_guard.sql
-!/supabase/migrations/20261116121620_advent_idempotent_opening_recorder.sql
-!/supabase/migrations/20261116130436_advent_admin_draft_upload_policies.sql
-!/supabase/migrations/20261126163448_advent_seasonal_team_codes.sql
+!/supabase/migrations/20261128121012_advent_calendar_2026_schema_storage.sql
+!/supabase/migrations/20261128121035_advent_card_team_path_guard.sql
+!/supabase/migrations/20261128121054_advent_admin_draft_upload_policies.sql
+!/supabase/migrations/20261128121104_advent_seasonal_team_codes.sql
+!/supabase/migrations/20261128121130_advent_idempotent_opening_recorder.sql
 !/supabase/seed.sql
 
 # Production database backups are local-only and must never be committed.
